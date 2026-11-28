@@ -1,0 +1,31 @@
+.mobile-menu{display:none}
+@media(max-width:760px){
+  .mast,.casebar header{position:relative;z-index:12;height:64px;padding-inline:18px;display:flex;justify-content:flex-start;gap:10px}
+  .mast>nav,.casebar header>nav{display:none}
+  .mast>.logo,.casebar header>.logo{margin-right:auto;display:inline-flex;align-items:center;min-height:44px}
+  .mast .hello,.casebar header .navmail{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;padding:0 14px;text-decoration:none}
+  .mobile-menu{display:block;color:inherit}
+  .mobile-menu summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 6px;font:600 15px Arial}
+  .mobile-menu summary::-webkit-details-marker{display:none}
+  .mobile-menu summary i{position:relative;width:17px;height:10px;border-block:2px solid currentColor}
+  .mobile-menu[open] summary i{border:0}.mobile-menu[open] summary i:before,.mobile-menu[open] summary i:after{content:'';position:absolute;inset:4px 0 auto;height:2px;background:currentColor;transform:rotate(45deg)}.mobile-menu[open] summary i:after{transform:rotate(-45deg)}
+  .mobile-menu nav{position:absolute;z-index:3;top:100%;left:0;right:0;display:grid;gap:0;padding:8px 18px 14px;background:#fff2d7;color:#861a29;border-block:1px solid #bd9e88;box-shadow:0 12px 16px #40251722}
+  .mobile-menu nav a{display:flex;align-items:center;min-height:48px;font-size:16px;font-weight:600;border-bottom:1px solid #871c2925}
+  .mobile-menu summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  .journey .overture,.journey .poster{position:relative;height:auto;min-height:0;max-height:none}
+  .journey .poster{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto clamp(265px,78vw,460px) auto auto auto;padding:16px 20px 12px;row-gap:12px}
+  .poster .postertop,.poster .endcover{position:static;inset:auto}
+  .poster .identity,.poster .solar,.poster .figure{grid-area:2/1;position:relative;inset:auto;transform:none}
+  .poster .identity{align-self:start;justify-self:start;padding-top:20px;width:100%}
+  .poster .identity h1{font-size:clamp(116px,32vw,234px)}
+  .poster .identity .first,.poster .identity .last{font-size:clamp(34px,8vw,59px)}
+  .poster .identity .last{margin-left:4vw}
+  .poster .solar{align-self:end;justify-self:end;width:53%;margin-bottom:8px}
+  .poster .figure{align-self:end;justify-self:end;height:88%;width:50%;margin-right:0}
+  .poster .introcopy{position:static;max-width:none;grid-row:3}
+  .poster .introcopy strong{font-size:clamp(21px,5vw,29px);line-height:1.12;text-wrap:balance}
+  .poster .introcopy p{font-size:16px;line-height:1.45;max-width:43ch}
+  .poster .stack-sticker{position:static;grid-row:4;justify-self:start;transform:rotate(-2deg);min-height:44px;margin:3px 0 9px}
+  .poster .endcover{grid-row:5;padding:0}.poster .endcover a{min-height:44px}
+  .caseintro h1{max-width:100%;overflow-wrap:break-word}
+}

@@ -29,3 +29,11 @@
   .poster .endcover{grid-row:5;padding:0}.poster .endcover a{min-height:44px}
   .caseintro h1{max-width:100%;overflow-wrap:break-word}
 }
+
+.logo .saad-monogram{display:block;width:66px;height:auto;overflow:visible}
+.logo .glint{transform-box:fill-box;transform-origin:center}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .logo:hover .glint{animation:saad-glint .5s ease-out}
+  @keyframes saad-glint{50%{transform:rotate(22deg) scale(1.2)}}
+}
+@media(max-width:760px){.logo .saad-monogram{width:53px}}

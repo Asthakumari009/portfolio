@@ -12,12 +12,7 @@ function paintScroll() {
   document.body.style.setProperty('--progress', scrollY / Math.max(1,document.documentElement.scrollHeight-vh));
   if (prefersStill.matches) return;
   const cover = clamp(scrollY / vh,0,1);
-  poster.style.setProperty('--name-x', -cover*innerWidth*.19+'px');
-  poster.style.setProperty('--person-x', cover*innerWidth*.085+'px');
-  poster.style.setProperty('--person-y', -cover*vh*.085+'px');
-  poster.style.setProperty('--person-r', cover*6+'deg');
-  poster.style.setProperty('--sun-size', 1+cover*.85);
-  poster.style.setProperty('--sun-y', cover*60+'px');
+  poster.style.setProperty('--cover-shift', cover * -75 + 'px');
   const walk = clamp(1-originPhoto.getBoundingClientRect().top/vh,0,1.5);
   originPhoto.style.setProperty('--walk', (1-walk)*35+'px');
   originPhoto.style.setProperty('--tilt', (walk-.5)*9+'deg');

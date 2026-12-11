@@ -9,3 +9,10 @@
 @view-transition{navigation:auto}
 @keyframes page-in{from{opacity:.4;transform:translateY(18px)}}
 @media(prefers-reduced-motion:no-preference){::view-transition-new(root){animation:page-in .38s ease-out both}}
+.plate4{background:#2b2238;color:#f3e9ff}
+.facts{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid currentColor;max-width:46ch}
+.facts li{padding:12px 12px 2px 0;display:flex;flex-direction:column;gap:5px}
+.facts li+li{padding-left:12px;border-left:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+.facts b{font:800 clamp(26px,2.3vw,40px)/.9 var(--display),Impact,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+.facts span{font:600 10.5px/1.35 'Courier New',monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+@media(max-width:760px){.facts{margin-top:14px}.facts b{font-size:26px}.facts span{font-size:9.5px}.facts li+li{padding-left:9px}}

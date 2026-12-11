@@ -10,8 +10,8 @@ const briefs = {
     title: 'AI product feature',
     question: 'What should a user be able to do with AI inside your product?',
     example: 'I want people to practise…',
-    proof: 'Explore the Cracked AI voice coach',
-    page: 'cracked-ai.html'
+    proof: 'See how Asha books an appointment by voice',
+    page: 'asha.html'
   },
   web: {
     title: 'Full-stack product',

@@ -15,7 +15,8 @@
 ## Selected work (live)
 - Cracked AI (https://crackedai.in): the AI placement coach for Indian engineers. Adaptive skill diagnostic (DSA, aptitude, OS, DBMS, CN, verbal), AI mock interviews with instant scoring, a live voice coach for spoken interview practice, and company packs for TCS NQT, Infosys SP, and Wipro NLTH. Stack: LLM, Voice AI, React, FastAPI, Supabase.
 - Van Lavino (https://van-lavino.vercel.app): a full café/restaurant SaaS. QR-code table ordering, Razorpay payments, realtime order updates, a staff order dashboard, and a multi-branch admin panel. Stack: React, TypeScript, Supabase, Razorpay.
-- TenderIQ: an agentic AI system for automated tender evaluation that pipelines unstructured procurement documents through an LLM reasoning layer to surface structured insights. Stack: Python, LLM, PDF pipeline.
+- Asha (https://github.com/samad001z/NexovAI_Assignment): a voice receptionist that checks, books and cancels doctor appointments in one call. Pipecat over WebRTC, ElevenLabs Scribe and TTS, Gemini tool calling, Silero VAD with Smart Turn, SQLite with one live booking per slot, and a React staff desk updated over SSE. Understands English, Hindi, Hinglish and Telugu. Built as a take-home that earned an internship offer.
+- TenderIQ (https://github.com/samad001z/TenderIQ): a seven-agent bid-evaluation pipeline built at the OpenAI x Outskill Agentathon. A Pydantic citation contract on Gemini (Vertex AI) requires every verdict to quote a page of the bidder's PDF, and uncited answers are re-run. Risk checks for duplicate bids, cartel clusters and abnormally low prices; disagreements between agents are flagged for human review. Stack: Python, FastAPI, Cloud Run, PyMuPDF, Next.js, SSE.
 
 ## Other projects
 - Bytes of Joy: cloud-kitchen ordering platform for a home bakery in Hyderabad; first production deployment with real end users.

@@ -1,0 +1,75 @@
+import { animate, createTimer, onScroll, stagger } from './anime.js';
+const $ = (s) => document.querySelector(s), A = '/story-ads/', img = (n) => `${A}img/${n}.webp`;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- hero: frames travel round an ellipse, so they circle the headline without covering it
+const orbit = $('.orbit'), names = ['f1', 'n2', 'o7', 'p5', 'f2', 'n4', 'o1', 'p3', 'f4', 'n3', 'o4', 'p1'];
+const pics = names.map((n) => { const i = new Image(); i.src = img(n); i.alt = ''; i.draggable = false; orbit.append(i); return i; });
+let turn = 0, speed = 1, box = {}, grab = null, entered = calm ? 1 : 0;
+const measure = () => { box = { w: orbit.clientWidth, h: orbit.clientHeight, p: pics[0].offsetWidth }; };
+function drawOrbit() {
+  const rx = box.w < 760 ? box.w * .5 : Math.min(box.w * .43, 760), ry = box.h * .5 - box.p * .72 - 12;
+  pics.forEach((el, i) => {
+    const a = turn + i / pics.length * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), near = (s + 1) / 2;
+    const x = Math.sign(c) * Math.abs(c) ** .62 * rx * entered, y = Math.sign(s) * Math.abs(s) ** .8 * ry * entered;
+    el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(c * 7).toFixed(2)}deg) scale(${(.66 + near * .38).toFixed(3)})`;
+    el.style.opacity = ((.5 + near * .5) * entered).toFixed(3); el.style.zIndex = Math.round(near * 40);
+  });
+}
+measure(); drawOrbit();
+new ResizeObserver(() => { measure(); drawOrbit(); }).observe(orbit);
+if (!calm) {
+  animate({ v: 0 }, { v: 1, duration: 1400, ease: 'outExpo', onUpdate: (s) => { entered = s.targets[0].v; } });
+  let last = 0;
+  const spin = createTimer({ onUpdate: (t) => { const dt = Math.min(50, t.currentTime - last); last = t.currentTime; if (!grab) turn += dt * .00011 * speed; drawOrbit(); } });
+  new IntersectionObserver(([e]) => (e.isIntersecting ? spin.play() : spin.pause())).observe(orbit);
+  $('.still').onclick = (e) => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.firstElementChild.className = `ic ${on ? 'play' : 'pause'}`; b.setAttribute('aria-label', on ? 'Move the pictures again' : 'Pause the moving pictures'); speed = on ? 0 : 1; };
+  orbit.onpointerdown = (e) => { grab = { x: e.clientX, t: turn }; orbit.setPointerCapture(e.pointerId); };
+  orbit.onpointermove = (e) => { if (grab) turn = grab.t - (e.clientX - grab.x) * .004; };
+  orbit.onpointerup = orbit.onpointercancel = () => { grab = null; };
+}
+
+// ---- stage: one phone, eight stills, two per ad
+const ads = [
+  { id: 'frido', brand: 'Frido', pics: ['f1', 'f3'], title: 'Joote wahi.', opens: 'Shhh… Papa phir joote chura rahe hain.', sells: 'Toh joote wahi… bas andar se naye.', about: 'A father keeps stealing back the old shoes his daughter bought with her first salary. So she keeps the shoes and changes the insoles.' },
+  { id: 'sleepy-owl', brand: 'Sleepy Owl', pics: ['o6', 'o4'], title: 'Raat 1 baje.', opens: 'Ma, neend nahi aa rahi?', sells: 'Decaf hai, Ma. Poora taste, buzz nahi.', about: 'Her daughter flies at 6 am, and Ma cannot sleep. A late decaf gives them a little more time together.' },
+  { id: 'perfora', brand: 'Perfora', pics: ['p1', 'p3'], title: 'Trimmer hai!', opens: 'Papa? Yeh awaaz kaisi hai?', sells: 'Do minute ka timer!', about: 'Papa said he would never need an electric toothbrush. Then his daughter hears a buzz behind the bathroom door.' },
+  { id: 'solethreads', brand: 'Solethreads', pics: ['n2', 'n3'], title: 'Link bhej!', opens: 'Bas ek coffee ke liye ja rahi hoon.', sells: 'Subah se pehne hain. Pata hi nahi chala.', about: 'She steps out for one coffee at 10 am and walks home at 9 pm in the same sneakers.' },
+];
+const N = 8, show = $('.show'), video = $('.phone video'), cards = $('.cards'), opens = $('.opens'), sells = $('.sells');
+const stills = Array.from({ length: N }, (_, i) => { const el = new Image(); el.loading = 'lazy'; el.alt = ''; el.src = img(ads[i % 4].pics[i < 4 ? 0 : 1]); cards.append(el); return el; });
+const tabs = ads.map((ad, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ad.brand; b.onclick = () => go(Math.round(pos) + wrap(i - now, 4)); $('.tabs').append(b); return b; });
+const wrap = (n, m) => { n = ((n % m) + m) % m; return n > m / 2 ? n - m : n; };
+const state = { v: 0 }; let pos = 0, now = -1, wanted = false, moving;
+function drawCards() {
+  const w = $('.phone').offsetWidth, gap = w * .98;
+  stills.forEach((el, i) => { const d = wrap(i - state.v, N), n = Math.abs(d), x = Math.sign(d) * (Math.min(n, 1) * w * 1.12 + Math.max(0, n - 1) * gap);
+    el.style.transform = `translate3d(${x.toFixed(1)}px,0,0) rotate(${(d * 1.6).toFixed(2)}deg) scale(${(1 - Math.min(n, 3) * .05).toFixed(3)})`;
+    el.style.opacity = Math.max(0, Math.min(1, 3.6 - n)).toFixed(2); el.style.zIndex = 9 - Math.round(n); });
+}
+function fill(i) {
+  const ad = ads[i]; now = i; opens.lastElementChild.textContent = ad.opens; sells.lastElementChild.textContent = ad.sells; $('.about h3').textContent = ad.title; $('.about p').textContent = ad.about;
+  tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  video.poster = img(`poster-${ad.id}`); video.src = `${A}video/${ad.id}.mp4`; video.setAttribute('aria-label', `${ad.brand} ad with Hinglish captions`);
+  if (wanted) video.play().catch(() => {});
+}
+function go(to) {
+  pos = to; const i = ((to % 4) + 4) % 4; if (i === now) return; video.pause(); fill(i); moving?.pause();
+  if (calm) { state.v = to; return drawCards(); }
+  moving = animate(state, { v: to, duration: 700, ease: 'outQuint', onUpdate: drawCards });
+  animate('.note', { opacity: [0, 1], scale: [.92, 1], delay: stagger(90, { start: 140 }), duration: 420, ease: 'outQuint' });
+}
+video.onplay = video.onpause = () => $('.phone').classList.toggle('on', !video.paused);
+fill(0); drawCards(); new ResizeObserver(drawCards).observe(show);
+$('.prev').onclick = () => go(pos - 1); $('.next').onclick = () => go(pos + 1);
+stills.forEach((el, i) => { el.onclick = () => { if (!swiped) go(pos + wrap(i - pos, N)); }; });
+show.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(pos - 1); if (e.key === 'ArrowRight') go(pos + 1); });
+let sx = null, swiped = false; show.addEventListener('pointerdown', (e) => { sx = e.clientX; swiped = false; });
+show.addEventListener('pointerup', (e) => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 45) { swiped = true; go(pos - Math.sign(d)); } });
+$('.tap').onclick = () => { if (swiped) return; if (video.paused) { wanted = true; video.play(); } else { wanted = false; video.pause(); } };
+$('.sound').onclick = (e) => { const b = e.currentTarget; video.muted = !video.muted; b.setAttribute('aria-pressed', !video.muted); b.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off'); b.firstElementChild.className = `ic ${video.muted ? 'mute' : 'loud'}`; if (!video.muted) { video.currentTime = 0; wanted = true; video.play(); } };
+new IntersectionObserver(([e]) => { wanted = e.isIntersecting && !calm; if (wanted) video.play().catch(() => {}); else video.pause(); }, { threshold: .55 }).observe($('.phone'));
+
+// ---- film strip: scrolling down pulls the film sideways
+const reel = $('.strip ol');
+if (!calm && matchMedia('(min-width: 761px)').matches) animate(reel, { x: () => -Math.max(0, reel.offsetWidth + reel.offsetLeft * 2 - innerWidth), ease: 'linear', autoplay: onScroll({ target: '.film', enter: 'top top', leave: 'bottom bottom', sync: .6 }) });

@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s), A = '/story-ads/', img = (n) => `${A
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- hero: frames travel round an ellipse, so they circle the headline without covering it
-const orbit = $('.orbit'), names = ['f1', 'n2', 'o7', 'p5', 'f2', 'n4', 'o1', 'p3', 'f4', 's3', 'o4', 's4'];
+const orbit = $('.orbit'), names = ['f1', 'n2', 'o7', 'p5', 'f2', 'n4', 'o1', 'p3', 'w4', 's3', 'w5', 's4'];
 const pics = names.map((n) => { const i = new Image(); i.src = img(n); i.alt = ''; i.draggable = false; orbit.append(i); return i; });
 let turn = 0, speed = 1, box = {}, grab = null, entered = calm ? 1 : 0;
 const measure = () => { box = { w: orbit.clientWidth, h: orbit.clientHeight, p: pics[0].offsetWidth }; };
@@ -31,6 +31,7 @@ if (!calm) {
 
 // ---- stage: one phone, two stills per ad
 const ads = [
+  { id: 'the-whole-truth', brand: 'The Whole Truth', pics: ['w1', 'w5'], title: 'Dadi, meri bar?', opens: 'Ruk ja! Pehle main padhungi.', sells: 'Moongfali… cocoa… khajoor… whey?', about: 'Dadi will not let him eat a protein bar until she has read the label with her magnifying glass. Then she keeps the bar.' },
   { id: 'sirona', brand: 'Sirona', pics: ['s1', 's3'], title: 'Teddy charge ho raha hai.', opens: 'Papa… aap teddy charge kar rahe ho?', sells: 'Arre… yeh toh garam hai!', about: 'A retired army man does not know how to talk about period pain. So he charges a teddy hot water bag for his daughter.' },
   { id: 'frido', brand: 'Frido', pics: ['f1', 'f3'], title: 'Joote wahi.', opens: 'Shhh… Papa phir joote chura rahe hain.', sells: 'Toh joote wahi… bas andar se naye.', about: 'A father keeps stealing back the old shoes his daughter bought with her first salary. So she keeps the shoes and changes the insoles.' },
   { id: 'sleepy-owl', brand: 'Sleepy Owl', pics: ['o6', 'o4'], title: 'Raat 1 baje.', opens: 'Ma, neend nahi aa rahi?', sells: 'Decaf hai, Ma. Poora taste, buzz nahi.', about: 'Her daughter flies at 6 am, and Ma cannot sleep. A late decaf gives them a little more time together.' },
@@ -38,7 +39,7 @@ const ads = [
   { id: 'solethreads', brand: 'Solethreads', pics: ['n2', 'n3'], title: 'Link bhej!', opens: 'Bas ek coffee ke liye ja rahi hoon.', sells: 'Subah se pehne hain. Pata hi nahi chala.', about: 'She steps out for one coffee at 10 am and walks home at 9 pm in the same sneakers.' },
 ];
 const M = ads.length, N = M * 2, show = $('.show'), video = $('.phone video'), cards = $('.cards'), opens = $('.opens'), sells = $('.sells');
-const stills = Array.from({ length: N }, (_, i) => { const el = new Image(); el.loading = 'lazy'; el.alt = ''; el.src = img(ads[i % M].pics[i < M ? 0 : 1]); cards.append(el); return el; });
+const stills = Array.from({ length: N }, (_, i) => { const el = new Image(); el.alt = ''; el.src = img(ads[i % M].pics[i < M ? 0 : 1]); cards.append(el); return el; });
 const tabs = ads.map((ad, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ad.brand; b.onclick = () => go(Math.round(pos) + wrap(i - now, M)); $('.tabs').append(b); return b; });
 const wrap = (n, m) => { n = ((n % m) + m) % m; return n > m / 2 ? n - m : n; };
 const state = { v: 0 }; let pos = 0, now = -1, wanted = false, moving;

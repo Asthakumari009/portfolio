@@ -80,13 +80,17 @@ new IntersectionObserver(([e]) => { wanted = e.isIntersecting && !calm; if (want
 
 // ---- launch films: one wide screen, a poster button per film
 const films = [
+  { id: 'truemile', name: 'TrueMile', kind: 'AI for truck drivers. Concept film', about: 'A driver just wants to be home by Monday. The calls, the brokers and the way back get handled.' },
+  { id: 'veeza', name: 'Veeza AI', kind: 'Tourist visas. Concept film', about: 'Two friends, one wedding invitation, two different passports. Only one of them can just tap Book.' },
+  { id: 'flashdrive', name: 'FlashDrive', kind: 'A shared drive for AI agents. Concept film', about: 'Everyone hit save. Now there are ninety-six copies of the plan, and nobody knows which one is right.' },
   { id: 'orbit', name: 'Orbit', kind: 'My own AI workspace', about: 'Twelve tabs open, one pair of hands. Then one line goes in, and finished work comes out.' },
 ];
+let picked = 0;
 const screen = $('.cinema video'), note = $('.film-note');
-const picks = films.map((f, i) => { const b = document.createElement('button'), p = new Image(), n = document.createElement('b'), k = document.createElement('small'); b.type = 'button'; p.src = img(`film-${f.id}`); p.alt = ''; p.loading = 'lazy'; n.textContent = f.name; k.textContent = f.kind; b.append(p, n, k); b.onclick = () => { project(i); screen.play().catch(() => {}); }; $('.picks').append(b); return b; });
+const picks = films.map((f, i) => { const b = document.createElement('button'), p = new Image(), n = document.createElement('b'), k = document.createElement('small'); b.type = 'button'; p.src = img(`film-${f.id}`); p.alt = ''; p.loading = 'lazy'; n.textContent = f.name; k.textContent = f.kind; b.append(p, n, k); b.onclick = () => { project(i); picked = Date.now(); screen.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); screen.play().catch(() => {}); }; $('.picks').append(b); return b; });
 function project(i) { const f = films[i]; screen.poster = img(`film-${f.id}`); screen.src = `${A}video/film-${f.id}.mp4`; screen.setAttribute('aria-label', `${f.name} launch film`); note.firstElementChild.textContent = f.name; note.lastElementChild.textContent = f.about; picks.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
 project(0);
-new IntersectionObserver(([e]) => { if (!e.isIntersecting) screen.pause(); }).observe(screen); // never two sounds at once
+new IntersectionObserver(([e]) => { if (!e.isIntersecting && Date.now() - picked > 1500) screen.pause(); }).observe(screen); // never two sounds at once, but a tap below the screen still plays
 screen.onplay = () => { wanted = false; video.pause(); };
 
 // ---- film strip: scrolling down pulls the film sideways

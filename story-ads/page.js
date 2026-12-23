@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s), A = '/story-ads/', img = (n) => `${A
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- hero: frames travel round an ellipse, so they circle the headline without covering it
-const orbit = $('.orbit'), names = ['f1', 'n2', 'o7', 'p5', 'f2', 'n4', 'o1', 'an4', 'cp2', 'nb1', 'g1', 'cp3'];
+const orbit = $('.orbit'), names = ['f1', 'n2', 'o7', 'p5', 'f2', 'n4', 'o1', 'an4', 'sw1', 'nb1', 'g1', 'cp3'];
 const pics = names.map((n) => { const i = new Image(); i.src = img(n); i.alt = ''; i.draggable = false; orbit.append(i); return i; });
 let turn = 0, speed = 1, box = {}, grab = null, entered = calm ? 1 : 0;
 const measure = () => { box = { w: orbit.clientWidth, h: orbit.clientHeight, p: pics[0].offsetWidth }; };
@@ -31,6 +31,7 @@ if (!calm) {
 
 // ---- stage: one phone, two stills per ad
 const ads = [
+  { id: 'swati', brand: 'SWATI', pics: ['sw1', 'sw2'], title: 'Kuch notice kiya?', opens: 'Kuch notice kiya?', sells: 'Aankhein bilkul meri jaisi!', about: 'Her husband guesses everything except the right answer. Then Dadi takes one look at her eyes.' },
   { id: 'nobero', brand: 'Nobero', pics: ['nb1', 'nb2'], title: 'Bag bhool jao.', opens: 'Gloves rakhe?', sells: 'Sab yahin hai.', about: 'Mummy checks the whole packing list at the station. Then the train leaves, and the bag is still on her shoulder.' },
   { id: 'chemist-at-play', brand: 'Chemist At Play', pics: ['cp2', 'cp1'], title: 'Thand? Kaunsi thand?', opens: 'Itni garmi mein... shawl?!', sells: 'Sabko hote hain, pagal. Roz nahate waqt, bas yeh.', about: 'She wears a shawl in May to hide the bumps on her arms. By the December wedding, she has forgotten it.' },
   { id: 'anothr', brand: 'Anothr', pics: ['an3', 'an2'], title: 'Mummy ko mat batana.', opens: 'Papa... phir se?', sells: 'Added sugar zero. Saat gram fibre.', about: 'In 1999 he sneaked her a cold drink. Now it is her turn, and Mummy is standing right behind them.' },

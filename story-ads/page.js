@@ -78,6 +78,17 @@ $('.tap').onclick = () => { if (swiped) return; if (video.paused) { wanted = tru
 $('.sound').onclick = (e) => { const b = e.currentTarget; video.muted = !video.muted; b.setAttribute('aria-pressed', !video.muted); b.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off'); b.firstElementChild.className = `ic ${video.muted ? 'mute' : 'loud'}`; if (!video.muted) { video.currentTime = 0; wanted = true; video.play(); } };
 new IntersectionObserver(([e]) => { wanted = e.isIntersecting && !calm; if (wanted) video.play().catch(() => {}); else video.pause(); }, { threshold: .55 }).observe($('.phone'));
 
+// ---- launch films: one wide screen, a poster button per film
+const films = [
+  { id: 'orbit', name: 'Orbit', kind: 'My own AI workspace', about: 'Twelve tabs open, one pair of hands. Then one line goes in, and finished work comes out.' },
+];
+const screen = $('.cinema video'), note = $('.film-note');
+const picks = films.map((f, i) => { const b = document.createElement('button'), p = new Image(), n = document.createElement('b'), k = document.createElement('small'); b.type = 'button'; p.src = img(`film-${f.id}`); p.alt = ''; p.loading = 'lazy'; n.textContent = f.name; k.textContent = f.kind; b.append(p, n, k); b.onclick = () => { project(i); screen.play().catch(() => {}); }; $('.picks').append(b); return b; });
+function project(i) { const f = films[i]; screen.poster = img(`film-${f.id}`); screen.src = `${A}video/film-${f.id}.mp4`; screen.setAttribute('aria-label', `${f.name} launch film`); note.firstElementChild.textContent = f.name; note.lastElementChild.textContent = f.about; picks.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
+project(0);
+new IntersectionObserver(([e]) => { if (!e.isIntersecting) screen.pause(); }).observe(screen); // never two sounds at once
+screen.onplay = () => { wanted = false; video.pause(); };
+
 // ---- film strip: scrolling down pulls the film sideways
 const reel = $('.strip ol');
 if (!calm && matchMedia('(min-width: 761px)').matches) animate(reel, { x: () => -Math.max(0, reel.offsetWidth + reel.offsetLeft * 2 - innerWidth), ease: 'linear', autoplay: onScroll({ target: '.film', enter: 'top top', leave: 'bottom bottom', sync: .6 }) });

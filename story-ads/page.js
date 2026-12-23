@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s), A = '/story-ads/', img = (n) => `${A
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- hero: frames travel round an ellipse, so they circle the headline without covering it
-const orbit = $('.orbit'), names = ['f1', 'n2', 'o7', 'p5', 'f2', 'n4', 'o1', 'g4', 'w4', 's3', 'g1', 's4'];
+const orbit = $('.orbit'), names = ['f1', 'n2', 'o7', 'p5', 'f2', 'n4', 'o1', 'an4', 'w4', 'an2', 'g1', 's4'];
 const pics = names.map((n) => { const i = new Image(); i.src = img(n); i.alt = ''; i.draggable = false; orbit.append(i); return i; });
 let turn = 0, speed = 1, box = {}, grab = null, entered = calm ? 1 : 0;
 const measure = () => { box = { w: orbit.clientWidth, h: orbit.clientHeight, p: pics[0].offsetWidth }; };
@@ -31,6 +31,7 @@ if (!calm) {
 
 // ---- stage: one phone, two stills per ad
 const ads = [
+  { id: 'anothr', brand: 'Anothr', pics: ['an3', 'an2'], title: 'Mummy ko mat batana.', opens: 'Papa... phir se?', sells: 'Added sugar zero. Saat gram fibre.', about: 'In 1999 he sneaked her a cold drink. Now it is her turn, and Mummy is standing right behind them.' },
   { id: 'gurmae', brand: 'Gurmae', pics: ['g1', 'g2'], title: 'Bina thak thak.', opens: 'Subah chhe baje deewar tod rahe ho?', sells: 'Hathoda chhodo. Yeh bhi gur hi hai.', about: 'He hammers a block of jaggery at 6 am to sweeten his chai. The uncle next door brings a quieter way.' },
   { id: 'the-whole-truth', brand: 'The Whole Truth', pics: ['w1', 'w5'], title: 'Dadi, meri bar?', opens: 'Ruk ja! Pehle main padhungi.', sells: 'Moongfali… cocoa… khajoor… whey?', about: 'Dadi will not let him eat a protein bar until she has read the label with her magnifying glass. Then she keeps the bar.' },
   { id: 'sirona', brand: 'Sirona', pics: ['s1', 's3'], title: 'Teddy charge ho raha hai.', opens: 'Papa… aap teddy charge kar rahe ho?', sells: 'Arre… yeh toh garam hai!', about: 'A retired army man does not know how to talk about period pain. So he charges a teddy hot water bag for his daughter.' },

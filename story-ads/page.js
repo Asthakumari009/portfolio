@@ -31,6 +31,8 @@ if (!calm) {
 
 // ---- stage: one phone, two stills per ad
 const ads = [
+  { id: 'mangatrai', brand: 'Mangatrai', pics: ['mg1', 'mg2'], title: 'Same earrings. New stone.', opens: 'One pair of earrings.', sells: '6 stones, 1 frame. Swap them to match.', about: 'Mehendi, Sangeet, Pelli. She changes the stone in her earrings, and the whole wedding changes colour with it.' },
+  { id: 'pochampally', brand: 'Pochampally Sarees', pics: ['pk1', 'pk2'], title: 'Nobody printed this.', opens: 'Nobody printed this.', sells: 'Every thread was dyed first.', about: 'A silk saree falls apart into its own threads. Then the loom lines them up again, beat by beat, and the elephants come back.' },
   { id: 'saadaa', brand: 'SAADAA', pics: ['sd1', 'sd2'], title: 'Pocket hai!', opens: 'Tumhari pant mein... pocket hai?', sells: 'Itni gehri?!', about: 'A phone goes into a pocket, and half the office comes to look. Then one man says the wrong thing.' },
   { id: 'swati', brand: 'SWATI', pics: ['sw1', 'sw2'], title: 'Kuch notice kiya?', opens: 'Kuch notice kiya?', sells: 'Aankhein bilkul meri jaisi!', about: 'Her husband guesses everything except the right answer. Then Dadi takes one look at her eyes.' },
   { id: 'nobero', brand: 'Nobero', pics: ['nb1', 'nb2'], title: 'Bag bhool jao.', opens: 'Gloves rakhe?', sells: 'Sab yahin hai.', about: 'Mummy checks the whole packing list at the station. Then the train leaves, and the bag is still on her shoulder.' },
@@ -58,7 +60,7 @@ function drawCards() {
 function fill(i) {
   const ad = ads[i]; now = i; opens.lastElementChild.textContent = ad.opens; sells.lastElementChild.textContent = ad.sells; $('.about h3').textContent = ad.title; $('.about p').textContent = ad.about;
   tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-  video.poster = img(`poster-${ad.id}`); video.src = `${A}video/${ad.id}.mp4`; video.setAttribute('aria-label', `${ad.brand} ad with Hinglish captions`);
+  video.poster = img(`poster-${ad.id}`); video.src = `${A}video/${ad.id}.mp4`; video.setAttribute('aria-label', `${ad.brand} ad with captions`);
   if (wanted) video.play().catch(() => {});
 }
 function go(to) {

@@ -83,7 +83,7 @@ const films = [
   { id: 'truemile', name: 'TrueMile', kind: 'AI for truck drivers. Concept film', about: 'A driver just wants to be home by Monday. The calls, the brokers and the way back get handled.' },
   { id: 'veeza', name: 'Veeza AI', kind: 'Tourist visas. Concept film', about: 'Two friends, one wedding invitation, two different passports. Only one of them can just tap Book.' },
   { id: 'flashdrive', name: 'FlashDrive', kind: 'A shared drive for AI agents. Concept film', about: 'Everyone hit save. Now there are ninety-six copies of the plan, and nobody knows which one is right.' },
-  { id: 'orbit', name: 'Orbit', kind: 'My own AI workspace', about: 'Twelve tabs open, one pair of hands. Then one line goes in, and finished work comes out.' },
+  { id: 'orbit', name: 'Orbit', kind: 'My own AI workspace', about: 'Give it a website. It writes, draws and narrates the film, then a first-time viewer says what is missing.' },
 ];
 let picked = 0;
 const screen = $('.cinema video'), note = $('.film-note');

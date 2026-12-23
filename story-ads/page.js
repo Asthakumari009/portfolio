@@ -80,6 +80,8 @@ new IntersectionObserver(([e]) => { wanted = e.isIntersecting && !calm; if (want
 
 // ---- launch films: one wide screen, a poster button per film
 const films = [
+  { id: 'asakana', name: 'Asakana', kind: 'Order entry for food distributors. Concept film', about: 'A chef writes “salmon”. The fish seller stocks ten kinds, and it is two in the morning. One long ink painting, no cuts.' },
+  { id: 'trepo', name: 'Trepo', kind: 'Kitchen assistant. Concept UGC ad', about: 'One man, one mystery tub, one question: is this from Tuesday?' },
   { id: 'krevaya', name: 'Krevaya', kind: 'Social media tool. Sample short, all clay', about: 'A tired little baker has an empty week and one idea. Nothing goes out until he says yes.' },
   { id: 'truemile', name: 'TrueMile', kind: 'AI for truck drivers. Concept film', about: 'A driver just wants to be home by Monday. The calls, the brokers and the way back get handled.' },
   { id: 'veeza', name: 'Veeza AI', kind: 'Tourist visas. Concept film', about: 'Two friends, one wedding invitation, two different passports. Only one of them can just tap Book.' },

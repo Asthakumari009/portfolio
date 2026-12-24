@@ -31,7 +31,7 @@ if (!calm) {
 
 // ---- stage: one phone, two stills per ad
 const ads = [
-  { id: 'mangatrai-bride', brand: 'Mangatrai, bride', pics: ['mb1', 'mb2'], title: 'Match hua na?', opens: 'Lehenga blue... earrings green!', sells: 'Is box mein chhe stones hain. Blue bhi!', about: 'Her sangeet is in twenty minutes, and her earrings are the wrong colour. Luckily, the right one is in the same box.' },
+  { id: 'mangatrai-bride', brand: 'Mangatrai, bride', pics: ['mb1', 'mb2'], title: 'Match hua na?', opens: 'Arre yaar! Lehenga neela... aur yeh hare!', sells: 'Is box mein chhe stones hain. Blue bhi!', about: 'Her sangeet is in twenty minutes, and her earrings are the wrong colour. Luckily, the right one is in the same box.' },
   { id: 'mangatrai', brand: 'Mangatrai', pics: ['mg1', 'mg2'], title: 'Same earrings. New stone.', opens: 'One pair of earrings.', sells: '6 stones, 1 frame. Swap them to match.', about: 'Mehendi, Sangeet, Pelli. She changes the stone in her earrings, and the whole wedding changes colour with it.' },
   { id: 'pochampally', brand: 'Pochampally Sarees', pics: ['pk1', 'pk2'], title: 'Nobody printed this.', opens: 'Nobody printed this.', sells: 'Every thread was dyed first.', about: 'A silk saree falls apart into its own threads. Then the loom lines them up again, beat by beat, and the elephants come back.' },
   { id: 'saadaa', brand: 'SAADAA', pics: ['sd1', 'sd2'], title: 'Pocket hai!', opens: 'Tumhari pant mein... pocket hai?', sells: 'Itni gehri?!', about: 'A phone goes into a pocket, and half the office comes to look. Then one man says the wrong thing.' },
@@ -83,6 +83,7 @@ new IntersectionObserver(([e]) => { wanted = e.isIntersecting && !calm; if (want
 
 // ---- launch films: one wide screen, a poster button per film
 const films = [
+  { id: 'saad', name: 'What I do', kind: 'My own service, in 24 seconds', about: 'You send me your product’s link. I turn it into a film, and test whether a stranger understands it.' },
   { id: 'elyra', name: 'Elyra', kind: 'Answers restaurant calls. Concept film', about: 'Every table is a note. Take away the calls nobody answered, and you can hear the holes. Best with headphones.' },
   { id: 'elyra-voicemail', name: 'Elyra, voicemail', kind: 'Answers restaurant calls. Concept UGC ad', about: 'A birthday, a proposal and an office dinner, all unheard. Then Marco from next door calls to say thank you.' },
   { id: 'wondering', name: 'Wondering', kind: 'Learn anything app. Concept film', about: 'A child asks why the sky is blue. Then she gets a phone, and stops asking. One endless zoom.' },

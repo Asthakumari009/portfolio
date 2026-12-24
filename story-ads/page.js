@@ -31,6 +31,7 @@ if (!calm) {
 
 // ---- stage: one phone, two stills per ad
 const ads = [
+  { id: 'mpra', brand: 'M’PRA', pics: ['mp1', 'mp2'], title: 'Mummy’s sofa test', opens: 'Har lehenga ghoom ke hi kaiku dekhti tu?', sells: 'Mummy, kaam toh upar hai! Baitho toh bhi dikhta.', about: 'Saintees hazaar for a lehenga, and the skirt is plain. Then her daughter sits down, and Mummy sees where the work went.' },
   { id: 'mangatrai-bride', brand: 'Mangatrai, bride', pics: ['mb1', 'mb2'], title: 'Match hua na?', opens: 'Arre yaar! Lehenga neela... aur yeh hare!', sells: 'Is box mein chhe stones hain. Blue bhi!', about: 'Her sangeet is in twenty minutes, and her earrings are the wrong colour. Luckily, the right one is in the same box.' },
   { id: 'mangatrai', brand: 'Mangatrai', pics: ['mg1', 'mg2'], title: 'Same earrings. New stone.', opens: 'One pair of earrings.', sells: '6 stones, 1 frame. Swap them to match.', about: 'Mehendi, Sangeet, Pelli. She changes the stone in her earrings, and the whole wedding changes colour with it.' },
   { id: 'pochampally', brand: 'Pochampally Sarees', pics: ['pk1', 'pk2'], title: 'Nobody printed this.', opens: 'Nobody printed this.', sells: 'Every thread was dyed first.', about: 'A silk saree falls apart into its own threads. Then the loom lines them up again, beat by beat, and the elephants come back.' },

@@ -85,6 +85,7 @@ new IntersectionObserver(([e]) => { wanted = e.isIntersecting && !calm; if (want
 // ---- launch films: one wide screen, a poster button per film
 const films = [
   { id: 'saad', name: 'What I do', kind: 'My own service, in 24 seconds', about: 'You send me your product’s link. I turn it into a film, and test whether a stranger understands it.' },
+  { id: 'pave', name: 'Pave Robotics', kind: 'Robots that seal road cracks. Concept film', about: 'The villain is a crack in the road, and it tells the story itself. It has plenty of time, until the robot arrives.' },
   { id: 'elyra', name: 'Elyra', kind: 'Answers restaurant calls. Concept film', about: 'Every table is a note. Take away the calls nobody answered, and you can hear the holes. Best with headphones.' },
   { id: 'elyra-voicemail', name: 'Elyra, voicemail', kind: 'Answers restaurant calls. Concept UGC ad', about: 'A birthday, a proposal and an office dinner, all unheard. Then Marco from next door calls to say thank you.' },
   { id: 'wondering', name: 'Wondering', kind: 'Learn anything app. Concept film', about: 'A child asks why the sky is blue. Then she gets a phone, and stops asking. One endless zoom.' },

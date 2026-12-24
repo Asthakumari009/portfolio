@@ -1,0 +1,36 @@
+// Every ad and film on the page.
+export const ads = [
+  { id: 'oceedee', brand: 'Oceedee', title: 'Bas ek meeting', opens: 'Bas ek meeting hai, Mummy. Paanch baje tak ghar.', sells: 'Subah se yahi pehne ho?', about: 'She promised to be home by five. The day had other plans, the shoes stayed on, and Mummy noticed.' },
+  { id: 'mpra', brand: 'M’PRA', title: 'Mummy’s sofa test', opens: 'Har lehenga ghoom ke hi kaiku dekhti tu?', sells: 'Mummy, kaam toh upar hai! Baitho toh bhi dikhta.', about: 'Saintees hazaar for a lehenga, and the skirt is plain. Then her daughter sits down, and Mummy sees where the work went.' },
+  { id: 'mangatrai-bride', brand: 'Mangatrai, bride', title: 'Match hua na?', opens: 'Arre yaar! Lehenga neela... aur yeh hare!', sells: 'Is box mein chhe stones hain. Blue bhi!', about: 'Her sangeet is in twenty minutes, and her earrings are the wrong colour. Luckily, the right one is in the same box.' },
+  { id: 'mangatrai', brand: 'Mangatrai', title: 'Same earrings. New stone.', opens: 'One pair of earrings.', sells: '6 stones, 1 frame. Swap them to match.', about: 'Mehendi, Sangeet, Pelli. She changes the stone in her earrings, and the whole wedding changes colour with it.' },
+  { id: 'pochampally', brand: 'Pochampally Sarees', title: 'Nobody printed this.', opens: 'Nobody printed this.', sells: 'Every thread was dyed first.', about: 'A silk saree falls apart into its own threads. Then the loom lines them up again, beat by beat, and the elephants come back.' },
+  { id: 'saadaa', brand: 'SAADAA', title: 'Pocket hai!', opens: 'Tumhari pant mein... pocket hai?', sells: 'Itni gehri?!', about: 'A phone goes into a pocket, and half the office comes to look. Then one man says the wrong thing.' },
+  { id: 'swati', brand: 'SWATI', title: 'Kuch notice kiya?', opens: 'Kuch notice kiya?', sells: 'Aankhein bilkul meri jaisi!', about: 'Her husband guesses everything except the right answer. Then Dadi takes one look at her eyes.' },
+  { id: 'nobero', brand: 'Nobero', title: 'Bag bhool jao.', opens: 'Gloves rakhe?', sells: 'Sab yahin hai.', about: 'Mummy checks the whole packing list at the station. Then the train leaves, and the bag is still on her shoulder.' },
+  { id: 'chemist-at-play', brand: 'Chemist At Play', title: 'Thand? Kaunsi thand?', opens: 'Itni garmi mein... shawl?!', sells: 'Sabko hote hain, pagal. Roz nahate waqt, bas yeh.', about: 'She wears a shawl in May to hide the bumps on her arms. By the December wedding, she has forgotten it.' },
+  { id: 'anothr', brand: 'Anothr', title: 'Mummy ko mat batana.', opens: 'Papa... phir se?', sells: 'Added sugar zero. Saat gram fibre.', about: 'In 1999 he sneaked her a cold drink. Now it is her turn, and Mummy is standing right behind them.' },
+  { id: 'gurmae', brand: 'Gurmae', title: 'Bina thak thak.', opens: 'Subah chhe baje deewar tod rahe ho?', sells: 'Hathoda chhodo. Yeh bhi gur hi hai.', about: 'He hammers a block of jaggery at 6 am to sweeten his chai. The uncle next door brings a quieter way.' },
+  { id: 'the-whole-truth', brand: 'The Whole Truth', title: 'Dadi, meri bar?', opens: 'Ruk ja! Pehle main padhungi.', sells: 'Moongfali… cocoa… khajoor… whey?', about: 'Dadi will not let him eat a protein bar until she has read the label with her magnifying glass. Then she keeps the bar.' },
+  { id: 'sirona', brand: 'Sirona', title: 'Teddy charge ho raha hai.', opens: 'Papa… aap teddy charge kar rahe ho?', sells: 'Arre… yeh toh garam hai!', about: 'A retired army man does not know how to talk about period pain. So he charges a teddy hot water bag for his daughter.' },
+  { id: 'frido', brand: 'Frido', title: 'Joote wahi.', opens: 'Shhh… Papa phir joote chura rahe hain.', sells: 'Toh joote wahi… bas andar se naye.', about: 'A father keeps stealing back the old shoes his daughter bought with her first salary. So she keeps the shoes and changes the insoles.' },
+  { id: 'sleepy-owl', brand: 'Sleepy Owl', title: 'Raat 1 baje.', opens: 'Ma, neend nahi aa rahi?', sells: 'Decaf hai, Ma. Poora taste, buzz nahi.', about: 'Her daughter flies at 6 am, and Ma cannot sleep. A late decaf gives them a little more time together.' },
+  { id: 'perfora', brand: 'Perfora', title: 'Trimmer hai!', opens: 'Papa? Yeh awaaz kaisi hai?', sells: 'Do minute ka timer!', about: 'Papa said he would never need an electric toothbrush. Then his daughter hears a buzz behind the bathroom door.' },
+  { id: 'solethreads', brand: 'Solethreads', title: 'Link bhej!', opens: 'Bas ek coffee ke liye ja rahi hoon.', sells: 'Subah se pehne hain. Pata hi nahi chala.', about: 'She steps out for one coffee at 10 am and walks home at 9 pm in the same sneakers.' },
+];
+
+export const films = [
+  { id: 'saad', name: 'What we do', kind: 'Our own service, in 24 seconds', about: 'You send us your product’s link. We turn it into a film, and test whether a stranger understands it.' },
+  { id: 'pave', name: 'Pave Robotics', kind: 'Robots that seal road cracks. Concept film', about: 'The villain is a crack in the road, and it tells the story itself. It has plenty of time, until the robot arrives.' },
+  { id: 'elyra', name: 'Elyra', kind: 'Answers restaurant calls. Concept film', about: 'Every table is a note. Take away the calls nobody answered, and you can hear the holes. Best with headphones.' },
+  { id: 'elyra-voicemail', name: 'Elyra, voicemail', kind: 'Answers restaurant calls. Concept UGC ad', about: 'A birthday, a proposal and an office dinner, all unheard. Then Marco from next door calls to say thank you.' },
+  { id: 'wondering', name: 'Wondering', kind: 'Learn anything app. Concept film', about: 'A child asks why the sky is blue. Then she gets a phone, and stops asking. One endless zoom.' },
+  { id: 'vexo', name: 'Vexo Band', kind: 'AI wristband. Concept UGC ad', about: '“What did I just say?” He has no idea. His wrist does.' },
+  { id: 'asakana', name: 'Asakana', kind: 'Order entry for food distributors. Concept film', about: 'A chef writes “salmon”. The fish seller stocks ten kinds, and it is two in the morning. One long ink painting, no cuts.' },
+  { id: 'trepo', name: 'Trepo', kind: 'Kitchen assistant. Concept UGC ad', about: 'One man, one mystery tub, one question: is this from Tuesday?' },
+  { id: 'krevaya', name: 'Krevaya', kind: 'Social media tool. Sample short, all clay', about: 'A tired little baker has an empty week and one idea. Nothing goes out until he says yes.' },
+  { id: 'truemile', name: 'TrueMile', kind: 'AI for truck drivers. Concept film', about: 'A driver just wants to be home by Monday. The calls, the brokers and the way back get handled.' },
+  { id: 'veeza', name: 'Veeza AI', kind: 'Tourist visas. Concept film', about: 'Two friends, one wedding invitation, two different passports. Only one of them can just tap Book.' },
+  { id: 'flashdrive', name: 'FlashDrive', kind: 'A shared drive for AI agents. Concept film', about: 'Everyone hit save. Now there are ninety-six copies of the plan, and nobody knows which one is right.' },
+  { id: 'orbit', name: 'Orbit', kind: 'Our own AI workspace', about: 'Give it a website. It writes, draws and narrates the film, then a first-time viewer says what is missing.' },
+];

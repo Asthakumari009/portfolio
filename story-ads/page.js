@@ -1,112 +1,90 @@
-import { animate, createTimer, onScroll, stagger } from './anime.js';
-const $ = (s) => document.querySelector(s), A = '/story-ads/', img = (n) => `${A}img/${n}.webp`;
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { animate, stagger } from './anime.js';
+import { ads, films } from './data.js';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], A = '/story-ads/', el = (t, p = {}) => Object.assign(document.createElement(t), p);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), N = ads.length, mod = (a, n) => ((a % n) + n) % n;
+const loop = (ad) => { const v = el('video', { muted: true, loop: true, playsInline: true, preload: 'none' }); v.dataset.src = `loop/${ad.id}.mp4`; v.onplaying = () => v.parentElement.classList.add('live'); return v; };
+const run = (v, on) => { if (on && !calm) { if (!v.src) v.src = A + v.dataset.src; if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); };
+const still = (ad) => el('img', { src: `${A}thumb/${ad.id}.webp`, alt: '', draggable: false });
+const inView = (node, fn, o) => new IntersectionObserver(([e]) => fn(e.isIntersecting), o).observe(node);
 
-// ---- hero: frames travel round an ellipse, so they circle the headline without covering it
-const orbit = $('.orbit'), names = ['f1', 'n2', 'o7', 'p5', 'f2', 'n4', 'o1', 'an4', 'sw1', 'nb1', 'sd1', 'cp3'];
-const pics = names.map((n) => { const i = new Image(); i.src = img(n); i.alt = ''; i.draggable = false; orbit.append(i); return i; });
-let turn = 0, speed = 1, box = {}, grab = null, entered = calm ? 1 : 0;
-const measure = () => { box = { w: orbit.clientWidth, h: orbit.clientHeight, p: pics[0].offsetWidth }; };
-function drawOrbit() {
-  const rx = box.w < 760 ? box.w * .5 : Math.min(box.w * .43, 760), ry = box.h * .5 - box.p * .72 - 12;
-  pics.forEach((el, i) => {
-    const a = turn + i / pics.length * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), near = (s + 1) / 2;
-    const x = Math.sign(c) * Math.abs(c) ** .62 * rx * entered, y = Math.sign(s) * Math.abs(s) ** .8 * ry * entered;
-    el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(c * 7).toFixed(2)}deg) scale(${(.66 + near * .38).toFixed(3)})`;
-    el.style.opacity = ((.5 + near * .5) * entered).toFixed(3); el.style.zIndex = Math.round(near * 40);
-  });
+// ---- player
+const player = $('.player'), pv = $('.player video'); let set = ads, at = 0;
+function show(i) {
+  at = mod(i, set.length); const x = set[at], film = set === films;
+  player.classList.toggle('wide', film); pv.poster = `${A}img/${film ? 'film' : 'poster'}-${x.id}.webp`; pv.src = `${A}video/${film ? 'film-' : ''}${x.id}.mp4`;
+  $('.who', player).textContent = film ? x.kind : `Concept ad for ${x.brand}`; $('h2', player).textContent = film ? x.name : x.title; $('.about', player).textContent = x.about; pv.play().catch(() => {});
 }
-measure(); drawOrbit();
-new ResizeObserver(() => { measure(); drawOrbit(); }).observe(orbit);
+pv.addEventListener('loadedmetadata', () => { if (set === films) player.classList.toggle('wide', pv.videoWidth > pv.videoHeight); });
+function open(list, i) { set = list; player.showModal(); show(i); if (!calm) animate(player, { opacity: [0, 1], duration: 220, ease: 'outQuad' }); }
+$('.prev').onclick = () => show(at - 1); $('.next').onclick = () => show(at + 1); $('.shut').onclick = () => player.close();
+player.addEventListener('close', () => { pv.pause(); pv.removeAttribute('src'); pv.load(); });
+
+// ---- hero: the ads ride a wide circle, like a wheel turning under the headline
+const arc = $('.arc'), order = [6, 0, 11, 2, 5, 13, 1, 9, 7, 4, 8, 14, 3, 12, 10, 16, 15];
+const tiles = order.map((n) => { const ad = ads[n], b = el('button', { type: 'button', className: 'tile' }), v = loop(ad); b.append(still(ad), v, el('span', { textContent: ad.brand })); b.setAttribute('aria-label', `Play the ${ad.brand} concept ad`); b.onclick = () => { if (!dragged) open(ads, n); }; b.onpointerenter = (e) => { if (e.pointerType === 'mouse') over = b; }; b.onpointerleave = () => { if (over === b) over = null; }; arc.append(b); return { b, v, up: 0 }; });
+let spin = 0, vel = 0, over = null, hold = null, dragged = false, heroOn = true, G = {}; const rise = { k: calm ? 1 : 0 };
+function sizeArc() { const w = arc.clientWidth, top = $('.hero .cta').offsetTop + $('.hero .cta').offsetHeight + 34 - arc.offsetTop, h = arc.clientHeight, room = h - top, cw = w < 760 ? clamp(Math.min(w * .44, room * .62), 118, 190) : clamp(Math.min(w * .15, room * .66), 118, 250); G = { w, h, cw, top, R: Math.max(w * 1.05, 900), step: cw + (w < 760 ? 14 : 24) }; arc.style.setProperty('--cw', `${cw}px`); }
+function drawArc() {
+  const total = N * G.step;
+  tiles.forEach((t, i) => { const s = mod(i * G.step + spin + total / 2, total) - total / 2, a = s / G.R; t.s = s; t.up += ((over === t.b ? 1 : 0) - t.up) * .16;
+    const x = Math.sin(a) * G.R, y = G.top + (1 - Math.cos(a)) * G.R - t.up * 18 + (1 - rise.k) * (G.h + Math.abs(s) * .5); t.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(a * 57.3).toFixed(2)}deg) scale(${(1 + t.up * .05).toFixed(3)})`; t.b.style.visibility = Math.abs(x) > G.w / 2 + G.cw * 1.3 ? 'hidden' : ''; });
+}
+const playArc = () => tiles.forEach((t) => run(t.v, heroOn && !player.open && Math.abs(t.s) < G.w / 2 + G.cw * .4));
+let raf = 0, last = 0;
+function tick(t) { const dt = Math.min(48, t - last); last = t; if (!hold) { const want = calm || over ? 0 : -.035; vel += (want - vel) * (1 - Math.exp(-dt / 280)); spin += vel * dt; } drawArc(); raf = heroOn && !player.open ? requestAnimationFrame(tick) : 0; }
+const wake = () => { playArc(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+sizeArc(); drawArc(); new ResizeObserver(() => { sizeArc(); drawArc(); }).observe(arc); inView($('.hero'), (v) => { heroOn = v; wake(); }); setInterval(() => { if (heroOn) playArc(); }, 800); player.addEventListener('close', wake);
+arc.addEventListener('pointerdown', (e) => { hold = { x: e.clientX, s: spin, lx: e.clientX, lt: performance.now() }; dragged = false; });
+addEventListener('pointermove', (e) => { if (!hold) return; const d = e.clientX - hold.x; if (Math.abs(d) > 6) dragged = true; if (dragged) { const n = performance.now(); spin = hold.s + d; vel = clamp((e.clientX - hold.lx) / Math.max(8, n - hold.lt), -2.5, 2.5); hold.lx = e.clientX; hold.lt = n; } });
+const drop = () => { hold = null; setTimeout(() => { dragged = false; }, 0); }; addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+if (!calm) { animate(rise, { k: 1, duration: 1500, ease: 'outExpo', delay: 120 }); animate('.hero h1, .hero > p, .hero > .cta', { translateY: [26, 0], opacity: [0, 1], duration: 800, delay: stagger(90), ease: 'outExpo' }); }
+
+// ---- names
+$$('.belt ul').forEach((u) => ads.filter((a) => a.id !== 'mangatrai-bride').forEach((a) => u.append(el('li', { textContent: a.brand }))));
+
+// ---- statement: the words light up as you read down the page
+const say = $('.say h2'), words = []; [...say.childNodes].forEach((n) => { if (n.nodeType !== 3) return; const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach((w) => { if (w.trim()) { const i = el('i', { textContent: w }); words.push(i); f.append(i); } else f.append(w); }); n.replaceWith(f); });
+function light() { const r = say.getBoundingClientRect(), p = calm ? 1 : clamp((innerHeight * .86 - r.top) / (r.height + innerHeight * .34), 0, 1); words.forEach((w, i) => w.classList.toggle('lit', i < p * words.length + .01)); }
+
+// ---- hall: scrolling walks you down a corridor with the ads on its walls
+const hall = $('.hall'), space = $('.space'), canvas = $('.hall canvas'), ink = canvas.getContext('2d'), label = $('.label'), P = 800, GAP = 620; let W = 0, H = 0, now = -1, walk = 0, hallOn = false, hraf = 0;
+const boards = ads.map((ad, i) => { const b = el('button', { type: 'button', className: 'ad' }), v = loop(ad); b.append(still(ad), v); b.setAttribute('aria-label', `Play ${ad.title}, concept ad for ${ad.brand}`); b.onclick = () => open(ads, i); b.onfocus = () => { if (b.matches(':focus-visible')) scrollTo({ top: hall.offsetTop + i / N * (hall.offsetHeight - innerHeight) + 2, behavior: 'instant' }); }; space.append(b); $('.ticks').append(el('li')); return { b, v }; }), ticks = $$('.ticks li');
+function sizeHall() { const r = canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio); W = r.width; H = r.height; canvas.width = W * d; canvas.height = H * d; ink.setTransform(d, 0, 0, d, 0, 0); space.style.setProperty('--aw', `${clamp(H * .4, 200, W < 760 ? 230 : 400)}px`); }
+function drawHall() {
+  const small = W < 760, hw = small ? W * .95 : W * .56, hh = H * .56, cx = W / 2, cy = H / 2, cam = walk * GAP * N; ink.clearRect(0, 0, W, H); ink.lineWidth = 1;
+  const at3 = (x, y, z) => { const k = P / (P + z); return [cx + x * k, cy + y * k]; }, far = 6400, step = 310;
+  for (let z = step - (cam % step) - 700; z < far; z += step) { if (z < -640) continue; const a = clamp(1 - z / far, 0, 1) ** 1.6 * .5, [x0, y0] = at3(-hw, -hh, z), [x1, y1] = at3(hw, hh, z); ink.strokeStyle = `rgba(150,195,255,${a})`; ink.strokeRect(x0, y0, x1 - x0, y1 - y0); }
+  const g = ink.createRadialGradient(cx, cy, H * .05, cx, cy, W * .6); g.addColorStop(0, 'rgba(150,195,255,0)'); g.addColorStop(.35, 'rgba(150,195,255,.2)'); g.addColorStop(1, 'rgba(150,195,255,.5)'); ink.strokeStyle = g; ink.beginPath();
+  for (let i = 0; i <= 8; i++) { const u = i / 8 * 2 - 1; for (const [a, b] of [[u * hw, -hh], [u * hw, hh], [-hw, u * hh], [hw, u * hh]]) { ink.moveTo(...at3(a, b, -640)); ink.lineTo(...at3(a, b, far)); } } ink.stroke();
+  let near = 0, best = 1e9;
+  boards.forEach(({ b, v }, i) => { const z = -(i * GAP + 380) + cam, side = i % 2 ? 1 : -1, seen = z > -4600 && z < 230, off = Math.abs(z + 380); if (off < best) { best = off; near = i; }
+    b.style.visibility = seen ? '' : 'hidden'; if (seen) { b.style.transform = `translate3d(${(side * hw * (small ? .36 : .62)).toFixed(1)}px,${small ? -H * .06 : 0}px,${z.toFixed(1)}px) rotateY(${-side * (small ? 30 : 46)}deg)`; b.style.opacity = Math.min(clamp((z + 4600) / 2200, 0, 1), clamp((230 - z) / 330, 0, 1)).toFixed(2); } run(v, hallOn && !player.open && z > -1500 && z < 160); });
+  if (near !== now) { now = near; const ad = ads[near]; $('p', label).textContent = ad.brand; $('strong', label).textContent = ad.title; $('span', label).textContent = ad.about; ticks.forEach((t, i) => t.classList.toggle('on', i === near)); if (!calm) animate($('strong', label), { translateY: [18, 0], opacity: [0, 1], duration: 420, ease: 'outQuint' }); }
+}
+const goal = () => clamp((scrollY - hall.offsetTop) / Math.max(1, hall.offsetHeight - innerHeight), 0, 1) * (N - 1) / N;
+function stroll() { const g = goal(); walk = calm ? g : walk + (g - walk) * .14; if (Math.abs(g - walk) < 1e-5) walk = g; drawHall(); hraf = hallOn && !player.open ? requestAnimationFrame(stroll) : 0; }
+sizeHall(); drawHall(); new ResizeObserver(() => { sizeHall(); drawHall(); }).observe(canvas); const step = () => { if (!hraf) hraf = requestAnimationFrame(stroll); }; inView($('.stick'), (v) => { hallOn = v; if (v) step(); else boards.forEach(({ v: x }) => run(x, false)); }); player.addEventListener('close', () => { if (hallOn) step(); });
+
+// ---- services
+$$('.phones video').forEach((v) => inView(v, (on) => run(v, on)));
+
+// ---- films: a concave wall
+const wall = $('.wall'), shots = films.map((f, i) => { const b = el('button', { type: 'button' }), g = el('figure'), s = el('span'); g.append(el('img', { src: `${A}img/film-${f.id}.webp`, alt: '', loading: 'lazy', draggable: false })); s.append(el('b', { textContent: f.name }), el('small', { textContent: f.kind.replace('My own service', 'Our own service').replace('My own AI', 'Our own AI') })); b.append(g, s); b.onclick = () => { if (!pulled) open(films, i); }; wall.append(b); return { b, g, s }; });
+let pulled = false, pull = null, queued = false;
+function bend() { queued = false; const mid = wall.scrollLeft + wall.clientWidth / 2, w = wall.clientWidth, lim = w < 760 ? 1.2 : 1.35; shots.forEach(({ b, g, s }) => { const d = clamp((b.offsetLeft + b.offsetWidth / 2 - mid) / (w / 2), -lim, lim), n = Math.abs(d); g.style.transform = `perspective(900px) translateX(${(Math.sign(d) * n * n * b.offsetWidth * (w < 760 ? -.05 : .24)).toFixed(1)}px) rotateY(${(-d * 44).toFixed(1)}deg) scale(${(1 + n * n * .4).toFixed(3)})`; s.style.opacity = clamp(1.4 - n * 3, 0, 1).toFixed(2); }); }
+const later = () => { if (!queued) { queued = true; requestAnimationFrame(bend); } }; wall.addEventListener('scroll', later, { passive: true }); new ResizeObserver(later).observe(wall);
+requestAnimationFrame(() => { const b = shots[4].b; wall.scrollLeft = b.offsetLeft + b.offsetWidth / 2 - wall.clientWidth / 2; bend(); });
+wall.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') pull = { x: e.clientX, s: wall.scrollLeft }; pulled = false; });
+addEventListener('pointermove', (e) => { if (!pull) return; const d = e.clientX - pull.x; if (Math.abs(d) > 6) { pulled = true; wall.classList.add('drag'); } if (pulled) wall.scrollLeft = pull.s - d; });
+addEventListener('pointerup', () => { if (pull) { pull = null; wall.classList.remove('drag'); setTimeout(() => { pulled = false; }, 0); } });
+
+// ---- end: an arch of ads turns over the last words, and the name reacts to the pointer
+const arch = $('.arch'), ring = ads.map((ad) => { const i = still(ad); i.loading = 'lazy'; arch.append(i); return i; }); let archOn = false, araf = 0, a0 = 0;
+function turnArch(t = 0) { const w = $('.end').clientWidth, R = clamp(w * .41, 230, 640), y0 = R + (w < 760 ? 64 : 90), m = ring.length; ring.forEach((im, i) => { const a = i / m * Math.PI * 2 + (calm ? 0 : t * .00006), x = Math.sin(a) * R, y = y0 - Math.cos(a) * R, c = Math.cos(a); im.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(a * 57.3).toFixed(2)}deg)`; im.style.opacity = clamp(c * 2.4 + .1, 0, 1).toFixed(2); }); araf = archOn && !calm ? requestAnimationFrame(turnArch) : 0; }
+turnArch(); inView(arch.parentElement, (v) => { archOn = v; if (v && !araf) araf = requestAnimationFrame(turnArch); });
+const giant = $('.giant'), letters = [...'SR Studio'].map((c) => { const i = el('i', { textContent: c.trim(), className: c === ' ' ? 'gap' : '' }); giant.append(i); return i; });
 if (!calm) {
-  animate({ v: 0 }, { v: 1, duration: 1400, ease: 'outExpo', onUpdate: (s) => { entered = s.targets[0].v; } });
-  let last = 0;
-  const spin = createTimer({ onUpdate: (t) => { const dt = Math.min(50, t.currentTime - last); last = t.currentTime; if (!grab) turn += dt * .00011 * speed; drawOrbit(); } });
-  new IntersectionObserver(([e]) => (e.isIntersecting ? spin.play() : spin.pause())).observe(orbit);
-  $('.still').onclick = (e) => { const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.firstElementChild.className = `ic ${on ? 'play' : 'pause'}`; b.setAttribute('aria-label', on ? 'Move the pictures again' : 'Pause the moving pictures'); speed = on ? 0 : 1; };
-  orbit.onpointerdown = (e) => { grab = { x: e.clientX, t: turn }; orbit.setPointerCapture(e.pointerId); };
-  orbit.onpointermove = (e) => { if (grab) turn = grab.t - (e.clientX - grab.x) * .004; };
-  orbit.onpointerup = orbit.onpointercancel = () => { grab = null; };
+  const press = (px) => letters.forEach((l) => { const r = l.getBoundingClientRect(), d = px === null ? 9 : (px - r.left - r.width / 2) / (innerWidth * .12); animate(l, { scaleY: 1 - .58 * Math.exp(-d * d), duration: px === null ? 900 : 240, ease: px === null ? 'outElastic(1,.45)' : 'outQuad' }); });
+  giant.addEventListener('pointermove', (e) => press(e.clientX)); giant.addEventListener('pointerleave', () => press(null));
 }
-
-// ---- stage: one phone, two stills per ad
-const ads = [
-  { id: 'oceedee', brand: 'Oceedee', pics: ['oc1', 'oc2'], title: 'Bas ek meeting', opens: 'Bas ek meeting hai, Mummy. Paanch baje tak ghar.', sells: 'Subah se yahi pehne ho?', about: 'She promised to be home by five. The day had other plans, the shoes stayed on, and Mummy noticed.' },
-  { id: 'mpra', brand: 'M’PRA', pics: ['mp1', 'mp2'], title: 'Mummy’s sofa test', opens: 'Har lehenga ghoom ke hi kaiku dekhti tu?', sells: 'Mummy, kaam toh upar hai! Baitho toh bhi dikhta.', about: 'Saintees hazaar for a lehenga, and the skirt is plain. Then her daughter sits down, and Mummy sees where the work went.' },
-  { id: 'mangatrai-bride', brand: 'Mangatrai, bride', pics: ['mb1', 'mb2'], title: 'Match hua na?', opens: 'Arre yaar! Lehenga neela... aur yeh hare!', sells: 'Is box mein chhe stones hain. Blue bhi!', about: 'Her sangeet is in twenty minutes, and her earrings are the wrong colour. Luckily, the right one is in the same box.' },
-  { id: 'mangatrai', brand: 'Mangatrai', pics: ['mg1', 'mg2'], title: 'Same earrings. New stone.', opens: 'One pair of earrings.', sells: '6 stones, 1 frame. Swap them to match.', about: 'Mehendi, Sangeet, Pelli. She changes the stone in her earrings, and the whole wedding changes colour with it.' },
-  { id: 'pochampally', brand: 'Pochampally Sarees', pics: ['pk1', 'pk2'], title: 'Nobody printed this.', opens: 'Nobody printed this.', sells: 'Every thread was dyed first.', about: 'A silk saree falls apart into its own threads. Then the loom lines them up again, beat by beat, and the elephants come back.' },
-  { id: 'saadaa', brand: 'SAADAA', pics: ['sd1', 'sd2'], title: 'Pocket hai!', opens: 'Tumhari pant mein... pocket hai?', sells: 'Itni gehri?!', about: 'A phone goes into a pocket, and half the office comes to look. Then one man says the wrong thing.' },
-  { id: 'swati', brand: 'SWATI', pics: ['sw1', 'sw2'], title: 'Kuch notice kiya?', opens: 'Kuch notice kiya?', sells: 'Aankhein bilkul meri jaisi!', about: 'Her husband guesses everything except the right answer. Then Dadi takes one look at her eyes.' },
-  { id: 'nobero', brand: 'Nobero', pics: ['nb1', 'nb2'], title: 'Bag bhool jao.', opens: 'Gloves rakhe?', sells: 'Sab yahin hai.', about: 'Mummy checks the whole packing list at the station. Then the train leaves, and the bag is still on her shoulder.' },
-  { id: 'chemist-at-play', brand: 'Chemist At Play', pics: ['cp2', 'cp1'], title: 'Thand? Kaunsi thand?', opens: 'Itni garmi mein... shawl?!', sells: 'Sabko hote hain, pagal. Roz nahate waqt, bas yeh.', about: 'She wears a shawl in May to hide the bumps on her arms. By the December wedding, she has forgotten it.' },
-  { id: 'anothr', brand: 'Anothr', pics: ['an3', 'an2'], title: 'Mummy ko mat batana.', opens: 'Papa... phir se?', sells: 'Added sugar zero. Saat gram fibre.', about: 'In 1999 he sneaked her a cold drink. Now it is her turn, and Mummy is standing right behind them.' },
-  { id: 'gurmae', brand: 'Gurmae', pics: ['g1', 'g2'], title: 'Bina thak thak.', opens: 'Subah chhe baje deewar tod rahe ho?', sells: 'Hathoda chhodo. Yeh bhi gur hi hai.', about: 'He hammers a block of jaggery at 6 am to sweeten his chai. The uncle next door brings a quieter way.' },
-  { id: 'the-whole-truth', brand: 'The Whole Truth', pics: ['w1', 'w5'], title: 'Dadi, meri bar?', opens: 'Ruk ja! Pehle main padhungi.', sells: 'Moongfali… cocoa… khajoor… whey?', about: 'Dadi will not let him eat a protein bar until she has read the label with her magnifying glass. Then she keeps the bar.' },
-  { id: 'sirona', brand: 'Sirona', pics: ['s1', 's3'], title: 'Teddy charge ho raha hai.', opens: 'Papa… aap teddy charge kar rahe ho?', sells: 'Arre… yeh toh garam hai!', about: 'A retired army man does not know how to talk about period pain. So he charges a teddy hot water bag for his daughter.' },
-  { id: 'frido', brand: 'Frido', pics: ['f1', 'f3'], title: 'Joote wahi.', opens: 'Shhh… Papa phir joote chura rahe hain.', sells: 'Toh joote wahi… bas andar se naye.', about: 'A father keeps stealing back the old shoes his daughter bought with her first salary. So she keeps the shoes and changes the insoles.' },
-  { id: 'sleepy-owl', brand: 'Sleepy Owl', pics: ['o6', 'o4'], title: 'Raat 1 baje.', opens: 'Ma, neend nahi aa rahi?', sells: 'Decaf hai, Ma. Poora taste, buzz nahi.', about: 'Her daughter flies at 6 am, and Ma cannot sleep. A late decaf gives them a little more time together.' },
-  { id: 'perfora', brand: 'Perfora', pics: ['p1', 'p3'], title: 'Trimmer hai!', opens: 'Papa? Yeh awaaz kaisi hai?', sells: 'Do minute ka timer!', about: 'Papa said he would never need an electric toothbrush. Then his daughter hears a buzz behind the bathroom door.' },
-  { id: 'solethreads', brand: 'Solethreads', pics: ['n2', 'n3'], title: 'Link bhej!', opens: 'Bas ek coffee ke liye ja rahi hoon.', sells: 'Subah se pehne hain. Pata hi nahi chala.', about: 'She steps out for one coffee at 10 am and walks home at 9 pm in the same sneakers.' },
-];
-const M = ads.length, N = M * 2, show = $('.show'), video = $('.phone video'), cards = $('.cards'), opens = $('.opens'), sells = $('.sells');
-const stills = Array.from({ length: N }, (_, i) => { const el = new Image(); el.alt = ''; el.src = img(ads[i % M].pics[i < M ? 0 : 1]); cards.append(el); return el; });
-const tabs = ads.map((ad, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ad.brand; b.onclick = () => go(Math.round(pos) + wrap(i - now, M)); $('.tabs').append(b); return b; });
-const wrap = (n, m) => { n = ((n % m) + m) % m; return n > m / 2 ? n - m : n; };
-const state = { v: 0 }; let pos = 0, now = -1, wanted = false, moving;
-function drawCards() {
-  const w = $('.phone').offsetWidth, gap = w * .98;
-  stills.forEach((el, i) => { const d = wrap(i - state.v, N), n = Math.abs(d), x = Math.sign(d) * (Math.min(n, 1) * w * 1.12 + Math.max(0, n - 1) * gap);
-    el.style.transform = `translate3d(${x.toFixed(1)}px,0,0) rotate(${(d * 1.6).toFixed(2)}deg) scale(${(1 - Math.min(n, 3) * .05).toFixed(3)})`;
-    el.style.opacity = Math.max(0, Math.min(1, 3.6 - n)).toFixed(2); el.style.zIndex = 9 - Math.round(n); });
-}
-function fill(i) {
-  const ad = ads[i]; now = i; opens.lastElementChild.textContent = ad.opens; sells.lastElementChild.textContent = ad.sells; $('.about h3').textContent = ad.title; $('.about p').textContent = ad.about;
-  tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-  video.poster = img(`poster-${ad.id}`); video.src = `${A}video/${ad.id}.mp4`; video.setAttribute('aria-label', `${ad.brand} ad with captions`);
-  if (wanted) video.play().catch(() => {});
-}
-function go(to) {
-  pos = to; const i = ((to % M) + M) % M; if (i === now) return; video.pause(); fill(i); moving?.pause();
-  if (calm) { state.v = to; return drawCards(); }
-  moving = animate(state, { v: to, duration: 700, ease: 'outQuint', onUpdate: drawCards });
-  animate('.note', { opacity: [0, 1], scale: [.92, 1], delay: stagger(90, { start: 140 }), duration: 420, ease: 'outQuint' });
-}
-video.onplay = video.onpause = () => $('.phone').classList.toggle('on', !video.paused);
-fill(0); drawCards(); new ResizeObserver(drawCards).observe(show);
-$('.prev').onclick = () => go(pos - 1); $('.next').onclick = () => go(pos + 1);
-stills.forEach((el, i) => { el.onclick = () => { if (!swiped) go(pos + wrap(i - pos, N)); }; });
-show.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(pos - 1); if (e.key === 'ArrowRight') go(pos + 1); });
-let sx = null, swiped = false; show.addEventListener('pointerdown', (e) => { sx = e.clientX; swiped = false; });
-show.addEventListener('pointerup', (e) => { if (sx === null) return; const d = e.clientX - sx; sx = null; if (Math.abs(d) > 45) { swiped = true; go(pos - Math.sign(d)); } });
-$('.tap').onclick = () => { if (swiped) return; if (video.paused) { wanted = true; video.play(); } else { wanted = false; video.pause(); } };
-$('.sound').onclick = (e) => { const b = e.currentTarget; video.muted = !video.muted; b.setAttribute('aria-pressed', !video.muted); b.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off'); b.firstElementChild.className = `ic ${video.muted ? 'mute' : 'loud'}`; if (!video.muted) { video.currentTime = 0; wanted = true; video.play(); } };
-new IntersectionObserver(([e]) => { wanted = e.isIntersecting && !calm; if (wanted) video.play().catch(() => {}); else video.pause(); }, { threshold: .55 }).observe($('.phone'));
-
-// ---- launch films: one wide screen, a poster button per film
-const films = [
-  { id: 'saad', name: 'What I do', kind: 'My own service, in 24 seconds', about: 'You send me your product’s link. I turn it into a film, and test whether a stranger understands it.' },
-  { id: 'pave', name: 'Pave Robotics', kind: 'Robots that seal road cracks. Concept film', about: 'The villain is a crack in the road, and it tells the story itself. It has plenty of time, until the robot arrives.' },
-  { id: 'elyra', name: 'Elyra', kind: 'Answers restaurant calls. Concept film', about: 'Every table is a note. Take away the calls nobody answered, and you can hear the holes. Best with headphones.' },
-  { id: 'elyra-voicemail', name: 'Elyra, voicemail', kind: 'Answers restaurant calls. Concept UGC ad', about: 'A birthday, a proposal and an office dinner, all unheard. Then Marco from next door calls to say thank you.' },
-  { id: 'wondering', name: 'Wondering', kind: 'Learn anything app. Concept film', about: 'A child asks why the sky is blue. Then she gets a phone, and stops asking. One endless zoom.' },
-  { id: 'vexo', name: 'Vexo Band', kind: 'AI wristband. Concept UGC ad', about: '“What did I just say?” He has no idea. His wrist does.' },
-  { id: 'asakana', name: 'Asakana', kind: 'Order entry for food distributors. Concept film', about: 'A chef writes “salmon”. The fish seller stocks ten kinds, and it is two in the morning. One long ink painting, no cuts.' },
-  { id: 'trepo', name: 'Trepo', kind: 'Kitchen assistant. Concept UGC ad', about: 'One man, one mystery tub, one question: is this from Tuesday?' },
-  { id: 'krevaya', name: 'Krevaya', kind: 'Social media tool. Sample short, all clay', about: 'A tired little baker has an empty week and one idea. Nothing goes out until he says yes.' },
-  { id: 'truemile', name: 'TrueMile', kind: 'AI for truck drivers. Concept film', about: 'A driver just wants to be home by Monday. The calls, the brokers and the way back get handled.' },
-  { id: 'veeza', name: 'Veeza AI', kind: 'Tourist visas. Concept film', about: 'Two friends, one wedding invitation, two different passports. Only one of them can just tap Book.' },
-  { id: 'flashdrive', name: 'FlashDrive', kind: 'A shared drive for AI agents. Concept film', about: 'Everyone hit save. Now there are ninety-six copies of the plan, and nobody knows which one is right.' },
-  { id: 'orbit', name: 'Orbit', kind: 'My own AI workspace', about: 'Give it a website. It writes, draws and narrates the film, then a first-time viewer says what is missing.' },
-];
-let picked = 0;
-const screen = $('.cinema video'), note = $('.film-note');
-const picks = films.map((f, i) => { const b = document.createElement('button'), p = new Image(), n = document.createElement('b'), k = document.createElement('small'); b.type = 'button'; p.src = img(`film-${f.id}`); p.alt = ''; p.loading = 'lazy'; n.textContent = f.name; k.textContent = f.kind; b.append(p, n, k); b.onclick = () => { project(i); picked = Date.now(); screen.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); screen.play().catch(() => {}); }; $('.picks').append(b); return b; });
-function project(i) { const f = films[i]; screen.poster = img(`film-${f.id}`); screen.src = `${A}video/film-${f.id}.mp4`; screen.setAttribute('aria-label', `${f.name} launch film`); note.firstElementChild.textContent = f.name; note.lastElementChild.textContent = f.about; picks.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
-project(0);
-new IntersectionObserver(([e]) => { if (!e.isIntersecting && Date.now() - picked > 1500) screen.pause(); }).observe(screen); // never two sounds at once, but a tap below the screen still plays
-screen.onplay = () => { wanted = false; video.pause(); };
-
-// ---- film strip: scrolling down pulls the film sideways
-const reel = $('.strip ol');
-if (!calm && matchMedia('(min-width: 761px)').matches) animate(reel, { x: () => -Math.max(0, reel.offsetWidth + reel.offsetLeft * 2 - innerWidth), ease: 'linear', autoplay: onScroll({ target: '.film', enter: 'top top', leave: 'bottom bottom', sync: .6 }) });
+const onScroll = () => light(); addEventListener('scroll', onScroll, { passive: true }); light();

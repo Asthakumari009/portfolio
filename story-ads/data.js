@@ -1,5 +1,6 @@
 // Every ad and film on the page.
 export const ads = [
+  { id: 'jewelbox', brand: 'Jewelbox', title: 'Signed.', opens: 'Khana khaya?', sells: 'Pehle padho.', about: 'Every night at nine, a mother asks her daughter one question. One day the daughter puts the answer inside a diamond. Concept film, made with AI. Not commissioned by Jewelbox.' },
   { id: 'oceedee', brand: 'Oceedee', title: 'Bas ek meeting', opens: 'Bas ek meeting hai, Mummy. Paanch baje tak ghar.', sells: 'Subah se yahi pehne ho?', about: 'She promised to be home by five. The day had other plans, the shoes stayed on, and Mummy noticed.' },
   { id: 'mpra', brand: 'M’PRA', title: 'Mummy’s sofa test', opens: 'Har lehenga ghoom ke hi kaiku dekhti tu?', sells: 'Mummy, kaam toh upar hai! Baitho toh bhi dikhta.', about: 'Saintees hazaar for a lehenga, and the skirt is plain. Then her daughter sits down, and Mummy sees where the work went.' },
   { id: 'mangatrai-bride', brand: 'Mangatrai, bride', title: 'Match hua na?', opens: 'Arre yaar! Lehenga neela... aur yeh hare!', sells: 'Is box mein chhe stones hain. Blue bhi!', about: 'Her sangeet is in twenty minutes, and her earrings are the wrong colour. Luckily, the right one is in the same box.' },

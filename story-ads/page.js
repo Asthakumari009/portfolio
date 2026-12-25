@@ -20,7 +20,7 @@ $('.prev').onclick = () => show(at - 1); $('.next').onclick = () => show(at + 1)
 player.addEventListener('close', () => { pv.pause(); pv.removeAttribute('src'); pv.load(); });
 
 // ---- hero: the ads ride a wide circle, like a wheel turning under the headline
-const arc = $('.arc'), order = [0, 8, 1, 2, 13, 4, 7, 15, 3, 11, 9, 6, 10, 16, 5, 14, 12, 18, 17];
+const arc = $('.arc'), order = [0, 1, 9, 2, 3, 14, 5, 8, 16, 4, 12, 10, 7, 11, 17, 6, 15, 13, 19, 18];
 const tiles = order.map((n) => { const ad = ads[n], b = el('button', { type: 'button', className: 'tile' }), v = loop(ad); b.append(still(ad), v, el('span', { textContent: ad.brand })); b.setAttribute('aria-label', `Play the ${ad.brand} concept ad`); b.onclick = () => { if (!dragged) open(ads, n); }; b.onpointerenter = (e) => { if (e.pointerType === 'mouse') over = b; }; b.onpointerleave = () => { if (over === b) over = null; }; arc.append(b); return { b, v, up: 0 }; });
 let spin = 0, vel = 0, over = null, hold = null, dragged = false, heroOn = true, G = {}; const rise = { k: calm ? 1 : 0 };
 function sizeArc() { const w = arc.clientWidth, top = $('.hero .cta').offsetTop + $('.hero .cta').offsetHeight + 34 - arc.offsetTop, h = arc.clientHeight, room = h - top, cw = w < 760 ? clamp(Math.min(w * .44, room * .62), 118, 190) : clamp(Math.min(w * .15, room * .66), 118, 250); G = { w, h, cw, top, R: Math.max(w * 1.05, 900), step: cw + (w < 760 ? 14 : 24) }; arc.style.setProperty('--cw', `${cw}px`); }

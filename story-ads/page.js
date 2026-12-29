@@ -8,19 +8,20 @@ const still = (ad) => el('img', { src: `${A}thumb/${ad.id}.webp`, alt: '', dragg
 const inView = (node, fn, o) => new IntersectionObserver(([e]) => fn(e.isIntersecting), o).observe(node);
 
 // ---- player
+const home = /Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); let english = !home;
 const player = $('.player'), pv = $('.player video'); let set = ads, at = 0;
 function show(i) {
   at = mod(i, set.length); const x = set[at], film = set === films;
-  player.classList.toggle('wide', film); pv.poster = `${A}img/${film ? 'film' : 'poster'}-${x.id}.webp`; pv.src = `${A}video/${film ? 'film-' : ''}${x.id}.mp4`;
+  player.classList.toggle('wide', film); pv.poster = `${A}img/${film ? 'film' : 'poster'}-${x.id}.webp`; pv.src = `${A}video/${film ? 'film-' : ''}${(english && x.en) || x.id}.mp4`; $('.tongue').hidden = !x.en; $('.tongue').textContent = english ? 'Watch in Hindi' : 'Watch in English';
   $('.who', player).textContent = film ? x.kind : `Concept ad for ${x.brand}`; $('h2', player).textContent = film ? x.name : x.title; $('.about', player).textContent = x.about; pv.play().catch(() => {});
 }
 pv.addEventListener('loadedmetadata', () => { if (set === films) player.classList.toggle('wide', pv.videoWidth > pv.videoHeight); });
 function open(list, i) { set = list; player.showModal(); show(i); if (!calm) animate(player, { opacity: [0, 1], duration: 220, ease: 'outQuad' }); }
-$('.prev').onclick = () => show(at - 1); $('.next').onclick = () => show(at + 1); $('.shut').onclick = () => player.close();
+$('.prev').onclick = () => show(at - 1); $('.next').onclick = () => show(at + 1); $('.shut').onclick = () => player.close(); $('.tongue').onclick = () => { english = !english; show(at); };
 player.addEventListener('close', () => { pv.pause(); pv.removeAttribute('src'); pv.load(); });
 
 // ---- hero: the ads ride a wide circle, like a wheel turning under the headline
-const arc = $('.arc'), order = [0, 1, 2, 10, 3, 4, 15, 6, 9, 17, 5, 13, 11, 8, 12, 18, 7, 16, 14, 20, 19];
+const arc = $('.arc'), order = [0, 2, 3, 1, 11, 4, 5, 16, 7, 10, 18, 6, 14, 12, 9, 13, 19, 8, 17, 15, 21, 20];
 const tiles = order.map((n) => { const ad = ads[n], b = el('button', { type: 'button', className: 'tile' }), v = loop(ad); b.append(still(ad), v, el('span', { textContent: ad.brand })); b.setAttribute('aria-label', `Play the ${ad.brand} concept ad`); b.onclick = () => { if (!dragged) open(ads, n); }; b.onpointerenter = (e) => { if (e.pointerType === 'mouse') over = b; }; b.onpointerleave = () => { if (over === b) over = null; }; arc.append(b); return { b, v, up: 0 }; });
 let spin = 0, vel = 0, over = null, hold = null, dragged = false, heroOn = true, G = {}; const rise = { k: calm ? 1 : 0 };
 function sizeArc() { const w = arc.clientWidth, top = $('.hero .cta').offsetTop + $('.hero .cta').offsetHeight + 34 - arc.offsetTop, h = arc.clientHeight, room = h - top, cw = w < 760 ? clamp(Math.min(w * .44, room * .62), 118, 190) : clamp(Math.min(w * .15, room * .66), 118, 250); G = { w, h, cw, top, R: Math.max(w * 1.05, 900), step: cw + (w < 760 ? 14 : 24) }; arc.style.setProperty('--cw', `${cw}px`); }
@@ -67,6 +68,9 @@ sizeHall(); drawHall(); new ResizeObserver(() => { sizeHall(); drawHall(); }).ob
 
 // ---- services
 $$('.phones video').forEach((v) => inView(v, (on) => run(v, on)));
+
+// ---- prices: rupees in India, dollars elsewhere, and a visible switch
+const coins = $$('.coin button'), price = (inr) => { coins.forEach((b) => b.setAttribute('aria-pressed', (b.dataset.c === 'inr') === inr)); $$('[data-inr]').forEach((n) => { n.textContent = inr ? n.dataset.inr : n.dataset.usd; }); }; coins.forEach((b) => { b.onclick = () => price(b.dataset.c === 'inr'); }); price(home);
 
 // ---- films: a concave wall
 const wall = $('.wall'), shots = films.map((f, i) => { const b = el('button', { type: 'button' }), g = el('figure'), s = el('span'); g.append(el('img', { src: `${A}img/film-${f.id}.webp`, alt: '', loading: 'lazy', draggable: false })); s.append(el('b', { textContent: f.name }), el('small', { textContent: f.kind.replace('My own service', 'Our own service').replace('My own AI', 'Our own AI') })); b.append(g, s); b.onclick = () => { if (!pulled) open(films, i); }; wall.append(b); return { b, g, s }; });

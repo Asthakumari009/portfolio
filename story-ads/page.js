@@ -70,7 +70,7 @@ sizeHall(); drawHall(); new ResizeObserver(() => { sizeHall(); drawHall(); }).ob
 $$('.phones video').forEach((v) => inView(v, (on) => run(v, on)));
 
 // ---- prices: rupees in India, dollars elsewhere, and a visible switch
-const coins = $$('.coin button'), price = (inr) => { coins.forEach((b) => b.setAttribute('aria-pressed', (b.dataset.c === 'inr') === inr)); $$('[data-inr]').forEach((n) => { n.textContent = inr ? n.dataset.inr : n.dataset.usd; }); }; coins.forEach((b) => { b.onclick = () => price(b.dataset.c === 'inr'); }); price(home);
+const coins = $$('.coin button'), price = (inr) => { coins.forEach((b) => b.setAttribute('aria-pressed', (b.dataset.c === 'inr') === inr)); $$('[data-inr]').forEach((n) => { n.textContent = inr ? n.dataset.inr : n.dataset.usd; }); $('.save').href = `/story-ads/img/sr-studio-rate-card-${inr ? 'india' : 'abroad'}.jpg`; }; coins.forEach((b) => { b.onclick = () => price(b.dataset.c === 'inr'); }); price(home);
 
 // ---- films: a concave wall
 const wall = $('.wall'), shots = films.map((f, i) => { const b = el('button', { type: 'button' }), g = el('figure'), s = el('span'); g.append(el('img', { src: `${A}img/film-${f.id}.webp`, alt: '', loading: 'lazy', draggable: false })); s.append(el('b', { textContent: f.name }), el('small', { textContent: f.kind.replace('My own service', 'Our own service').replace('My own AI', 'Our own AI') })); b.append(g, s); b.onclick = () => { if (!pulled) open(films, i); }; wall.append(b); return { b, g, s }; });

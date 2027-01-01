@@ -1,5 +1,5 @@
 import { animate, stagger } from './anime.js';
-import { ads, films } from './data.js';
+import { ads, films, reels } from './data.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], A = '/story-ads/', el = (t, p = {}) => Object.assign(document.createElement(t), p);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), N = ads.length, mod = (a, n) => ((a % n) + n) % n;
 const loop = (ad) => { const v = el('video', { muted: true, loop: true, playsInline: true, preload: 'none' }); v.dataset.src = `loop/${ad.id}.mp4`; v.onplaying = () => v.parentElement.classList.add('live'); return v; };
@@ -11,9 +11,9 @@ const inView = (node, fn, o) => new IntersectionObserver(([e]) => fn(e.isInterse
 const home = /Kolkata|Calcutta/.test(Intl.DateTimeFormat().resolvedOptions().timeZone); let english = !home;
 const player = $('.player'), pv = $('.player video'); let set = ads, at = 0;
 function show(i) {
-  at = mod(i, set.length); const x = set[at], film = set === films;
-  player.classList.toggle('wide', film); pv.poster = `${A}img/${film ? 'film' : 'poster'}-${x.id}.webp`; pv.src = `${A}video/${film ? 'film-' : ''}${(english && x.en) || x.id}.mp4`; $('.tongue').hidden = !x.en; $('.tongue').textContent = english ? 'Watch in Hindi' : 'Watch in English';
-  $('.who', player).textContent = film ? x.kind : `Concept ad for ${x.brand}`; $('h2', player).textContent = film ? x.name : x.title; $('.about', player).textContent = x.about; pv.play().catch(() => {});
+  at = mod(i, set.length); const x = set[at], film = set === films, reel = set === reels;
+  player.classList.toggle('wide', film); pv.poster = `${A}img/${film ? 'film' : reel ? 'poster-reel' : 'poster'}-${x.id}.webp`; pv.src = `${A}video/${film ? 'film-' : reel ? 'reel-' : ''}${(english && x.en) || x.id}.mp4`; $('.tongue').hidden = !x.en; $('.tongue').textContent = english ? 'Watch in Hindi' : 'Watch in English';
+  $('.who', player).textContent = film ? x.kind : reel ? `Sample reel from ${x.show}` : `Concept ad for ${x.brand}`; $('h2', player).textContent = film ? x.name : x.title; $('.about', player).textContent = x.about; pv.play().catch(() => {});
 }
 pv.addEventListener('loadedmetadata', () => { if (set === films) player.classList.toggle('wide', pv.videoWidth > pv.videoHeight); });
 function open(list, i) { set = list; player.showModal(); show(i); if (!calm) animate(player, { opacity: [0, 1], duration: 220, ease: 'outQuad' }); }
@@ -81,6 +81,14 @@ requestAnimationFrame(() => { const b = shots[4].b; wall.scrollLeft = b.offsetLe
 wall.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') pull = { x: e.clientX, s: wall.scrollLeft }; pulled = false; });
 addEventListener('pointermove', (e) => { if (!pull) return; const d = e.clientX - pull.x; if (Math.abs(d) > 6) { pulled = true; wall.classList.add('drag'); } if (pulled) wall.scrollLeft = pull.s - d; });
 addEventListener('pointerup', () => { if (pull) { pull = null; wall.classList.remove('drag'); setTimeout(() => { pulled = false; }, 0); } });
+
+// ---- reels: each stands on its own colour, plays silently in view and opens with sound
+reels.forEach((x, i) => {
+  const card = el('article'), b = el('button', { type: 'button' }), v = loop({ id: `reel-${x.id}` }), words = el('div'), credit = el('a', { href: x.link, target: '_blank', rel: 'noopener', textContent: `Original episode: ${x.show}` });
+  card.style.setProperty('--tone', x.tone); b.append(still({ id: `reel-${x.id}` }), v, el('span', { innerHTML: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Zm11.5-1a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })); b.setAttribute('aria-label', `Play ${x.title}, a sample reel from ${x.show}, with sound`); b.onclick = () => open(reels, i);
+  words.append(el('h3', { textContent: x.title }), el('p', { textContent: x.idea }), credit); card.append(b, words); $('.trio').append(card);
+  let seen = false; const go = () => run(v, seen && !player.open); inView(b, (on) => { seen = on; go(); }, { threshold: .35 }); player.addEventListener('close', go); b.addEventListener('click', go);
+});
 
 // ---- end: an arch of ads turns over the last words, and the name reacts to the pointer
 const arch = $('.arch'), ring = ads.map((ad) => { const i = still(ad); i.loading = 'lazy'; arch.append(i); return i; }); let archOn = false, araf = 0, a0 = 0;

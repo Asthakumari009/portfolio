@@ -39,3 +39,10 @@ export const films = [
   { id: 'flashdrive', name: 'FlashDrive', kind: 'A shared drive for AI agents. Concept film', about: 'Everyone hit save. Now there are ninety-six copies of the plan, and nobody knows which one is right.' },
   { id: 'orbit', name: 'Orbit', kind: 'Our own AI workspace', about: 'Give it a website. It writes, draws and narrates the film, then a first-time viewer says what is missing.' },
 ];
+
+// Reels cut from public podcast episodes. Real people and their real words; samples, not client work.
+export const reels = [
+  { id: 'kushal', show: 'Kushal Konversations', title: '13,000 dots', idea: 'The founder says 13,000 people tested his perfumes before launch. So there are 13,000 dots on screen, one for each person, and they pour into the bottle that won.', about: 'Rajat of Bla Bli Blu on testing before launch. Hindi. Sample reel we made from a public episode of Kushal Konversations. Not commissioned.', link: 'https://www.youtube.com/watch?v=Hcfkc5N88sY', tone: '#ffb400' },
+  { id: 'finniki', show: 'FinNiki', title: 'The shortcut', idea: 'Slow wealth takes 20 years. Quick wealth takes 30. His talking face becomes a coin that rolls down both roads, and the host is already waiting at the end.', about: 'Dr Nimish Shah on getting rich quickly. English. Sample reel we made from a public episode of FinNiki. Not commissioned. Not financial advice.', link: 'https://www.youtube.com/watch?v=uQg6B5RzJg4', tone: '#cdebd0' },
+  { id: 'jitendra', show: 'Jitendra Vaswani', title: 'The hammer', idea: 'Will AI take your job? The wall behind the speaker answers. A hammer lands on it, AI replaces the hammer, and the building still goes up.', about: 'Ian Borders on AI and engineers. English. Sample reel we made from a public episode of Jitendra Vaswani’s podcast. Not commissioned.', link: 'https://www.youtube.com/watch?v=Ov2JxFa8Hog', tone: '#1540e8' },
+];
